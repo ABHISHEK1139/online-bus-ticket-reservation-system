@@ -1,27 +1,56 @@
-# Online Bus Ticket Reservation System
+<p align="center">
+  <img src="docs/images/banner.svg" alt="Online Bus Ticket Reservation System" width="100%"/>
+</p>
 
-**Capstone Project — Java Full Stack (Angular/React + Spring Boot Microservices)**
-Case Study 14 · Abhishek Kumar (2300033822) · Batch 3 · Faculty: M Jogendra Kumar
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21"/>
+  <img src="https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot"/>
+  <img src="https://img.shields.io/badge/Spring_Cloud-Gateway_·_Eureka-6DB33F?style=for-the-badge&logo=spring&logoColor=white" alt="Spring Cloud"/>
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React"/>
+  <img src="https://img.shields.io/badge/MySQL-8-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL"/>
+  <img src="https://img.shields.io/badge/Apache_Kafka-Events-231F20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Kafka"/>
+  <img src="https://img.shields.io/badge/JWT-Security-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT"/>
+</p>
 
-An online bus reservation application where passengers search routes, view bus
+<p align="center">
+  <b>Capstone Project — Java Full Stack</b><br/>
+  Case Study 14 · Abhishek Kumar (2300033822) · Batch 3 · Faculty: M Jogendra Kumar<br/>
+  KL University (Koneru Lakshmaiah University), Vijayawada
+</p>
+
+---
+
+An online bus reservation application where passengers **search routes, view bus
 availability, select seats, book tickets, pay online, cancel reservations and
-download e-tickets — built as Spring Boot microservices behind an API gateway
-with JWT security, Kafka event messaging and a React frontend.
+download e-tickets** — built as **Spring Boot microservices** behind an API
+gateway with JWT security, Kafka event messaging and a React frontend.
 
-## Architecture
+> **Scenario:** a passenger searches **Vijayawada → Hyderabad**, selects a bus
+> and seat, pays online, and downloads the e-ticket.
 
-```
-                        ┌────────────────────┐
-   React SPA (5173) ───▶│  API Gateway 8080  │  JWT validation, routing, CORS
-                        └─────────┬──────────┘
-        ┌──────────┬──────────┬───┴──────┬──────────┬───────────┬──────────────┐
-   Auth 8081  Passenger  Bus 8083   Route 8084  Booking   Payment 8086  Notification
-              8082                            8085                    8087
-        └──────────┴──────────┴──────────┴────┬─────┴───────────┴──────▲──────┘
-                                     Eureka Server 8761 (discovery)
-                                     Kafka topic: booking-events ──────┘
-                                     MySQL 8 (profile `mysql`) / H2 (dev)
-```
+<p align="center">
+  <img src="docs/images/booking-flow.svg" alt="Passenger booking flow" width="100%"/>
+</p>
+
+## ✨ Features
+
+| # | Module | What it does |
+|---|---|---|
+| 1 | 🔐 Authentication | Passenger registration & login, BCrypt passwords, JWT tokens, role-based access (PASSENGER / ADMIN) |
+| 2 | 🚌 Bus Management | Admin CRUD for operators and buses |
+| 3 | 🛣️ Route Management | Admin CRUD for routes and schedules |
+| 4 | 🔍 Bus Search | Search by source, destination and journey date |
+| 5 | 💺 Seat Selection | Live seat map — double-booking prevented even under parallel requests |
+| 6 | 🎟️ Booking | Ticket booking with auto-generated PNR |
+| 7 | 💳 Online Payment | UPI / Card / NetBanking (mock gateway) with invoice number, amount verified against fare |
+| 8 | ↩️ Cancellation | Cancel before departure with refund status tracking |
+| 9 | 📩 Notifications | Kafka-driven booking notifications + printable e-ticket & booking history |
+
+## 🏗️ Architecture
+
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="System architecture" width="100%"/>
+</p>
 
 | Service | Port | Responsibility |
 |---|---|---|
@@ -41,30 +70,15 @@ Spring Security + JWT (HS256) · Spring Data JPA/Hibernate · MySQL 8 (H2 for
 zero-setup dev) · Apache Kafka · Swagger/OpenAPI (springdoc) · JUnit 5 +
 Mockito · React 18 + Vite + React Router + Axios.
 
-## Functional modules (per case study)
+## 🚀 Quick Start (no MySQL/Kafka needed)
 
-1. Passenger registration and login (JWT, role-based: PASSENGER / ADMIN)
-2. Bus and operator management (admin CRUD)
-3. Route and schedule management (admin CRUD)
-4. Bus search by source, destination and date
-5. Seat availability and selection (live seat map, double-booking prevented)
-6. Ticket booking with PNR generation
-7. Online payment (UPI / Card / NetBanking mock) with invoice number
-8. Ticket cancellation and refund status
-9. Booking history, printable e-ticket, Kafka-driven notifications
-
-**Scenario:** a passenger searches Vijayawada → Hyderabad, selects a bus and
-seat, pays, and downloads the e-ticket.
-
-## Quick start (no MySQL/Kafka needed)
-
-Requirements: JDK 21, Maven 3.9+, Node 18+.
+**Requirements:** JDK 21, Maven 3.9+, Node 18+
 
 ```bash
 # 1. Build everything (runs all unit tests)
-mvn clean package -DskipTests=false
+mvn clean package
 
-# 2. Start all backend services (each in its own terminal, or use the script)
+# 2. Start all backend services
 ./start-all.sh          # Linux/macOS
 start-all.bat           # Windows
 
@@ -72,23 +86,23 @@ start-all.bat           # Windows
 cd frontend && npm install && npm run dev
 ```
 
-Open http://localhost:5173
+Then open **http://localhost:5173**
 
-**Demo accounts** (seeded automatically):
+### 👤 Demo Accounts (seeded automatically)
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@klu.in | admin123 |
-| Passenger | demo@klu.in | demo123 |
+| 🛡️ Admin | `admin@klu.in` | `admin123` |
+| 🧑 Passenger | `demo@klu.in` | `demo123` |
 
 Seed data also includes 2 operators (APSRTC, TSRTC), 4 buses, 4 routes
 (Vijayawada–Hyderabad, Vijayawada–Chennai, Hyderabad–Bangalore,
 Vijayawada–Visakhapatnam) and schedules for the next 7 days.
 
-Swagger UI per service, e.g. http://localhost:8085/swagger-ui.html
-Eureka dashboard: http://localhost:8761
+- 📘 Swagger UI per service, e.g. http://localhost:8085/swagger-ui.html
+- 🧭 Eureka dashboard: http://localhost:8761
 
-## Full stack with MySQL + Kafka
+## 🐳 Full Stack with MySQL + Kafka
 
 ```bash
 docker compose up -d        # MySQL 8 + Kafka (KRaft) + Kafka UI
@@ -107,7 +121,7 @@ automatically. Booking events flow booking-service → Kafka topic
 `booking-events` → notification-service. Without Kafka the system still runs:
 event publishing is asynchronous and failure-tolerant.
 
-## Configuration (environment variables)
+## ⚙️ Configuration (environment variables)
 
 | Variable | Default | Used by |
 |---|---|---|
@@ -118,17 +132,21 @@ event publishing is asynchronous and failure-tolerant.
 | `KAFKA_BOOTSTRAP` | `localhost:9092` | booking, notification |
 | `VITE_API_URL` | `http://localhost:8080` | frontend |
 
-## Testing
+## 🧪 Testing
 
 ```bash
 mvn test
 ```
 
-JUnit 5 + Mockito unit tests cover the service layer of every business
-service (booking seat conflicts, payment confirmation callback, JWT
-issue/validation, schedule search enrichment, Kafka event handling, …).
+- **56 unit tests** (JUnit 5 + Mockito) covering the service layer of every
+  business service — booking seat conflicts, payment verification, JWT
+  issue/validation, schedule search, Kafka event handling.
+- **73/73 adversarial end-to-end checks** against all 9 live services: auth,
+  RBAC, search, booking validation, ownership rules, payment amount
+  verification, internal endpoints, CORS and an 8-way parallel same-seat race
+  (exactly one booking succeeds, the rest get HTTP 409).
 
-## Project structure
+## 📁 Project Structure
 
 ```
 ├── common/                 Shared JWT security, error handling
@@ -142,8 +160,14 @@ issue/validation, schedule search enrichment, Kafka event handling, …).
 ├── payment-service/        PaymentService
 ├── notification-service/   NotificationService (+ Kafka consumer)
 ├── frontend/               React SPA
-├── docs/                   Architecture notes and viva Q&A
+├── docs/                   Diagrams, architecture notes and viva Q&A
 └── docker-compose.yml      MySQL + Kafka for local full-stack run
 ```
 
-See `docs/viva-qa.md` for demonstration/viva preparation.
+See [`docs/viva-qa.md`](docs/viva-qa.md) for demonstration/viva preparation.
+
+---
+
+<p align="center">
+  Made for the Java Full Stack capstone · KL University · 2026
+</p>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="System architecture">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box{rx:14}
+      .t{font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;fill:#0f172a}
+      .s{font-family:'Segoe UI',Helvetica,Arial,sans-serif;fill:#475569}
+      .w{font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;fill:#ffffff}
+      .ws{font-family:'Segoe UI',Helvetica,Arial,sans-serif;fill:#dbeafe}
+    </style>
+  </defs>
+  <rect width="1200" height="620" fill="#f8fafc"/>
+
+  <!-- Frontend -->
+  <rect x="470" y="24" width="260" height="72" rx="14" fill="#0ea5b7"/>
+  <text x="600" y="56" text-anchor="middle" font-size="21" class="w">React SPA</text>
+  <text x="600" y="80" text-anchor="middle" font-size="14" class="ws">Vite · React Router · Axios · :5173</text>
+
+  <line x1="600" y1="96" x2="600" y2="128" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="612" y="116" font-size="13" class="s">HTTPS / REST + JWT</text>
+
+  <!-- Gateway -->
+  <rect x="420" y="132" width="360" height="76" rx="14" fill="#1450a0"/>
+  <text x="600" y="165" text-anchor="middle" font-size="21" class="w">API Gateway</text>
+  <text x="600" y="189" text-anchor="middle" font-size="14" class="ws">Spring Cloud Gateway · JWT validation · CORS · :8080</text>
+
+  <!-- fan-out lines -->
+  <g stroke="#64748b" stroke-width="2">
+    <path d="M600 208 V238" fill="none"/>
+    <path d="M105 238 H1095" fill="none"/>
+    <path d="M105 238 V268" fill="none" marker-end="url(#arr)"/>
+    <path d="M270 238 V268" fill="none" marker-end="url(#arr)"/>
+    <path d="M435 238 V268" fill="none" marker-end="url(#arr)"/>
+    <path d="M600 238 V268" fill="none" marker-end="url(#arr)"/>
+    <path d="M765 238 V268" fill="none" marker-end="url(#arr)"/>
+    <path d="M930 238 V268" fill="none" marker-end="url(#arr)"/>
+    <path d="M1095 238 V268" fill="none" marker-end="url(#arr)"/>
+  </g>
+
+  <!-- Services row -->
+  <g font-size="16">
+    <rect x="30"  y="272" width="150" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="105" y="306" text-anchor="middle" class="t">Auth</text>
+    <text x="105" y="328" text-anchor="middle" font-size="13" class="s">Login · BCrypt</text>
+    <text x="105" y="348" text-anchor="middle" font-size="13" class="s">JWT issue · :8081</text>
+
+    <rect x="195" y="272" width="150" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="270" y="306" text-anchor="middle" class="t">Passenger</text>
+    <text x="270" y="328" text-anchor="middle" font-size="13" class="s">Profiles</text>
+    <text x="270" y="348" text-anchor="middle" font-size="13" class="s">:8082</text>
+
+    <rect x="360" y="272" width="150" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="435" y="306" text-anchor="middle" class="t">Bus</text>
+    <text x="435" y="328" text-anchor="middle" font-size="13" class="s">Operators · Buses</text>
+    <text x="435" y="348" text-anchor="middle" font-size="13" class="s">Admin CRUD · :8083</text>
+
+    <rect x="525" y="272" width="150" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="600" y="306" text-anchor="middle" class="t">Route</text>
+    <text x="600" y="328" text-anchor="middle" font-size="13" class="s">Routes · Schedules</text>
+    <text x="600" y="348" text-anchor="middle" font-size="13" class="s">Bus search · :8084</text>
+
+    <rect x="690" y="272" width="150" height="96" rx="14" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+    <text x="765" y="306" text-anchor="middle" class="t">Booking</text>
+    <text x="765" y="328" text-anchor="middle" font-size="13" class="s">Seat map · PNR</text>
+    <text x="765" y="348" text-anchor="middle" font-size="13" class="s">Kafka producer · :8085</text>
+
+    <rect x="855" y="272" width="150" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="930" y="306" text-anchor="middle" class="t">Payment</text>
+    <text x="930" y="328" text-anchor="middle" font-size="13" class="s">UPI · Card · Invoice</text>
+    <text x="930" y="348" text-anchor="middle" font-size="13" class="s">:8086</text>
+
+    <rect x="1020" y="272" width="150" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1095" y="306" text-anchor="middle" class="t">Notification</text>
+    <text x="1095" y="328" text-anchor="middle" font-size="13" class="s">Kafka consumer</text>
+    <text x="1095" y="348" text-anchor="middle" font-size="13" class="s">:8087</text>
+  </g>
+
+  <!-- Kafka -->
+  <path d="M765 368 V412 H930" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+  <rect x="800" y="392" width="210" height="40" rx="10" fill="#1e293b"/>
+  <text x="905" y="418" text-anchor="middle" font-size="14" class="w">Kafka · booking-events</text>
+  <path d="M1010 412 H1095 V372" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+
+  <!-- Eureka + DB -->
+  <rect x="150" y="478" width="380" height="86" rx="14" fill="#e0e7ff" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="340" y="514" text-anchor="middle" font-size="19" class="t">Eureka Server</text>
+  <text x="340" y="538" text-anchor="middle" font-size="14" class="s">Service discovery &amp; registry · :8761</text>
+
+  <rect x="670" y="478" width="380" height="86" rx="14" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="860" y="514" text-anchor="middle" font-size="19" class="t">MySQL 8 / H2</text>
+  <text x="860" y="538" text-anchor="middle" font-size="14" class="s">Database per service · JPA / Hibernate</text>
+
+  <g stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5">
+    <path d="M340 478 V440 H105 V372" fill="none"/>
+    <path d="M860 478 V452 H600 V372" fill="none"/>
+  </g>
+  <text x="600" y="602" text-anchor="middle" font-size="13" class="s">Every service: Spring Security + JWT (HS256) · Swagger/OpenAPI · JUnit 5 + Mockito</text>
+</svg>

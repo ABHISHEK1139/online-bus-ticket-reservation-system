@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-label="Booking flow">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#1450a0"/>
+    </marker>
+    <style>
+      .t{font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;fill:#0f172a}
+      .s{font-family:'Segoe UI',Helvetica,Arial,sans-serif;fill:#475569}
+      .n{font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700;fill:#ffffff}
+    </style>
+  </defs>
+  <rect width="1200" height="240" fill="#f8fafc"/>
+  <text x="600" y="42" text-anchor="middle" font-size="22" class="t">Passenger Booking Flow — Vijayawada → Hyderabad</text>
+
+  <g>
+    <!-- step template x = 30 + i*195, width 165 -->
+    <rect x="30" y="80" width="165" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="58" cy="108" r="15" fill="#1450a0"/><text x="58" y="114" text-anchor="middle" font-size="15" class="n">1</text>
+    <text x="112" y="128" text-anchor="middle" font-size="16" class="t">Login</text>
+    <text x="112" y="150" text-anchor="middle" font-size="13" class="s">JWT issued</text>
+    <text x="112" y="168" text-anchor="middle" font-size="13" class="s">auth-service</text>
+
+    <rect x="225" y="80" width="165" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="253" cy="108" r="15" fill="#1450a0"/><text x="253" y="114" text-anchor="middle" font-size="15" class="n">2</text>
+    <text x="307" y="128" text-anchor="middle" font-size="16" class="t">Search Bus</text>
+    <text x="307" y="150" text-anchor="middle" font-size="13" class="s">Source · Dest · Date</text>
+    <text x="307" y="168" text-anchor="middle" font-size="13" class="s">route-service</text>
+
+    <rect x="420" y="80" width="165" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="448" cy="108" r="15" fill="#1450a0"/><text x="448" y="114" text-anchor="middle" font-size="15" class="n">3</text>
+    <text x="502" y="128" text-anchor="middle" font-size="16" class="t">Pick Seat</text>
+    <text x="502" y="150" text-anchor="middle" font-size="13" class="s">Live seat map</text>
+    <text x="502" y="168" text-anchor="middle" font-size="13" class="s">booking-service</text>
+
+    <rect x="615" y="80" width="165" height="104" rx="14" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+    <circle cx="643" cy="108" r="15" fill="#f59e0b"/><text x="643" y="114" text-anchor="middle" font-size="15" class="n">4</text>
+    <text x="697" y="128" text-anchor="middle" font-size="16" class="t">Book + PNR</text>
+    <text x="697" y="150" text-anchor="middle" font-size="13" class="s">Seat locked safely</text>
+    <text x="697" y="168" text-anchor="middle" font-size="13" class="s">Kafka event fired</text>
+
+    <rect x="810" y="80" width="165" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="838" cy="108" r="15" fill="#1450a0"/><text x="838" y="114" text-anchor="middle" font-size="15" class="n">5</text>
+    <text x="892" y="128" text-anchor="middle" font-size="16" class="t">Pay Online</text>
+    <text x="892" y="150" text-anchor="middle" font-size="13" class="s">UPI · Card · NetBanking</text>
+    <text x="892" y="168" text-anchor="middle" font-size="13" class="s">Invoice generated</text>
+
+    <rect x="1005" y="80" width="165" height="104" rx="14" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+    <circle cx="1033" cy="108" r="15" fill="#16a34a"/><text x="1033" y="114" text-anchor="middle" font-size="15" class="n">6</text>
+    <text x="1087" y="128" text-anchor="middle" font-size="16" class="t">E-Ticket</text>
+    <text x="1087" y="150" text-anchor="middle" font-size="13" class="s">CONFIRMED</text>
+    <text x="1087" y="168" text-anchor="middle" font-size="13" class="s">Print / download</text>
+
+    <g stroke="#1450a0" stroke-width="2.5">
+      <line x1="197" y1="132" x2="221" y2="132" marker-end="url(#arr)"/>
+      <line x1="392" y1="132" x2="416" y2="132" marker-end="url(#arr)"/>
+      <line x1="587" y1="132" x2="611" y2="132" marker-end="url(#arr)"/>
+      <line x1="782" y1="132" x2="806" y2="132" marker-end="url(#arr)"/>
+      <line x1="977" y1="132" x2="1001" y2="132" marker-end="url(#arr)"/>
+    </g>
+  </g>
+  <text x="600" y="220" text-anchor="middle" font-size="13" class="s">Cancellation anytime before departure · refund status tracked · notification on every booking event</text>
+</svg>
