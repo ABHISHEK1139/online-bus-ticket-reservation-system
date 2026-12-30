@@ -22,6 +22,9 @@ const credentials = { email: randomUUID() + '@example.com', password: randomUUID
 await request('/auth/register', { ...credentials, name: 'Test Passenger' });
 token = (await request('/auth/login', credentials)).token;
 assert.ok(token);
+if (process.argv.includes('--kafka')) {
+  assert.equal((await request('/passengers/me')).email, credentials.email);
+}
 const date = new Date(Date.now() + 86400000).toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' });
 const [bus] = await request('/schedules?source=Vijayawada&destination=Hyderabad&date=' + date);
 assert.ok(bus?.totalSeats, 'Expected a seeded bus tomorrow');
@@ -53,4 +56,17 @@ assert.equal(cancelled.refundStatus, 'REFUNDED');
 assert.equal((await request('/payments/booking/' + booking.id))[0].status, 'REFUNDED');
 assert.ok(!(await seats()).bookedSeats.includes(seat));
 await request(cancel, {}, 409);
+if (process.argv.includes('--kafka')) {
+  const expected = ['BOOKING_CANCELLED', 'BOOKING_CONFIRMED', 'BOOKING_CREATED'];
+  const deadline = Date.now() + 45000;
+  let events;
+  do {
+    events = (await request('/notifications/my')).filter(n => n.pnr === ticket.pnr);
+    if (events.length >= expected.length) break;
+    await new Promise(resolve => setTimeout(resolve, 500));
+  } while (Date.now() < deadline);
+  assert.deepEqual(events.map(n => n.type).sort(), expected);
+  assert.ok(events.every(n => n.bookingId === booking.id && n.email === credentials.email));
+  console.log('PASS: Kafka notifications for', ticket.pnr);
+}
 console.log('PASS: registration, login, search, seat lock, payment, ticket, history, refund and seat release');

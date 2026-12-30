@@ -7,5 +7,7 @@ import java.util.List;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
+    boolean existsByEventKey(String eventKey);
+
     List<Notification> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

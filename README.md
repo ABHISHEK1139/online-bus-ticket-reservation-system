@@ -105,10 +105,19 @@ Vijayawada–Visakhapatnam) and schedules for the next 7 days.
 ## 🐳 Full Stack with MySQL + Kafka
 
 ```bash
-docker compose up -d        # MySQL 8 + Kafka (KRaft) + Kafka UI
+docker compose up -d --wait    # MySQL 8 + Kafka (KRaft)
 ```
 
-Then start each service with the `mysql` profile:
+Build with `mvn package` first. Once both containers are healthy, run
+`SPRING_PROFILES_ACTIVE=mysql ./start-all.sh` on Linux/macOS. On Windows
+use PowerShell:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "mysql"
+.\start-all.bat
+```
+
+Alternatively start each service with the `mysql` profile:
 
 ```bash
 java -jar auth-service/target/auth-service-1.0.0.jar --spring.profiles.active=mysql
@@ -119,7 +128,13 @@ Each service owns its database (`auth_db`, `passenger_db`, `bus_db`,
 `route_db`, `booking_db`, `payment_db`, `notification_db`), created
 automatically. Booking events flow booking-service → Kafka topic
 `booking-events` → notification-service. Without Kafka the system still runs:
-event publishing is asynchronous and failure-tolerant.
+events are sent asynchronously after the booking transaction commits. Failed
+sends are logged, so a broker outage can still result in missed notifications.
+Replaying an already stored lifecycle event does not create a second notification.
+
+For a local demo, Compose binds MySQL and Kafka to loopback. Set `DB_PASSWORD`
+before the first launch to override the demo password for both Compose and the
+services. An existing volume retains its original MySQL credentials.
 
 ## ⚙️ Configuration (environment variables)
 
@@ -129,6 +144,7 @@ event publishing is asynchronous and failure-tolerant.
 | `INTERNAL_KEY` | `dev-internal-key` | booking/payment/notification internal calls |
 | `EUREKA_URL` | `http://localhost:8761/eureka/` | all services |
 | `DB_USER` / `DB_PASSWORD` | `root` / `root` | mysql profile |
+| `DB_SSL_MODE` | `REQUIRED` | MySQL Connector/J TLS mode |
 | `KAFKA_BOOTSTRAP` | `localhost:9092` | booking, notification |
 | `VITE_API_URL` | `http://localhost:8080` | frontend |
 
@@ -145,6 +161,12 @@ repository root with Node 18 or newer:
 ```bash
 node scripts/booking-smoke.mjs
 ```
+
+With the MySQL profile and Kafka running, use `node scripts/booking-smoke.mjs --kafka`
+instead. This also checks the passenger profile and waits up to 45 seconds for
+one creation, confirmation and cancellation notification for the same PNR.
+Run against a demo database only. The passenger, cancelled booking, payment
+and notifications remain in history.
 
 The script creates a test passenger and searches Vijayawada to Hyderabad for
 tomorrow. It verifies seat conflicts, fare validation, mock UPI payment,

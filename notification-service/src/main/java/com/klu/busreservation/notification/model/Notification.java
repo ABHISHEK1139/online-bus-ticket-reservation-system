@@ -33,6 +33,14 @@ public class Notification {
 
     private Long bookingId;
 
+    // Nullable for legacy rows and manually created notifications.
+    @Column(unique = true, length = 100)
+    private String eventKey;
+
+    public void setEventKey(String eventKey) {
+        this.eventKey = eventKey;
+    }
+
     @Column(length = 8)
     private String pnr;
 

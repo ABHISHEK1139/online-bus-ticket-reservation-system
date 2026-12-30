@@ -62,6 +62,22 @@ class NotificationServiceTest {
     }
 
     @Test
+    void replayDoesNotDuplicateNotification() {
+        when(notificationRepository.existsByEventKey("99:ABCD1234:BOOKING_CONFIRMED")).thenReturn(true);
+        notificationService.handleBookingEvent("""
+                {"userId":7,"bookingId":99,"pnr":"ABCD1234","type":"BOOKING_CONFIRMED"}""");
+        verify(notificationRepository, never()).save(any());
+    }
+
+    @Test
+    void storageFailureReachesKafkaRetryHandler() {
+        when(notificationRepository.save(any())).thenThrow(new IllegalStateException("database unavailable"));
+        assertThatThrownBy(() -> notificationService.handleBookingEvent("""
+                {"userId":7,"type":"BOOKING_CREATED"}"""))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void handleBookingEvent_badPayload_isDroppedNotThrown() {
         notificationService.handleBookingEvent("this is not json");
 

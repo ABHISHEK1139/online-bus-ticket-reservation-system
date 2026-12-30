@@ -60,7 +60,7 @@ spring:
     activate:
       on-profile: mysql
   datasource:
-    url: jdbc:mysql://localhost:3306/notification_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=Asia/Kolkata
+    url: jdbc:mysql://localhost:3306/notification_db?createDatabaseIfNotExist=true&sslMode=${DB_SSL_MODE:REQUIRED}&serverTimezone=Asia/Kolkata
     username: ${DB_USER:root}
     password: ${DB_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver

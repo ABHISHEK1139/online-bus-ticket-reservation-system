@@ -6,6 +6,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -35,6 +37,19 @@ public class BookingEventPublisher {
     }
 
     public void publish(String type, Booking booking, String message) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    send(type, booking, message);
+                }
+            });
+        } else {
+            send(type, booking, message);
+        }
+    }
+
+    private void send(String type, Booking booking, String message) {
         try {
             Map<String, Object> event = new LinkedHashMap<>();
             event.put("type", type);

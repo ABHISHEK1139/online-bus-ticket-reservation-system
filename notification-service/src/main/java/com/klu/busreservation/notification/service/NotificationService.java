@@ -48,26 +48,39 @@ public class NotificationService {
      */
     @Transactional
     public void handleBookingEvent(String payload) {
+        BookingEvent event;
         try {
-            BookingEvent event = objectMapper.readValue(payload, BookingEvent.class);
-            if (event.userId() == null || event.type() == null) {
-                log.warn("Dropping booking event without userId/type: {}", payload);
+            event = objectMapper.readValue(payload, BookingEvent.class);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException | IllegalArgumentException ex) {
+            log.warn("Dropping malformed booking event");
+            return;
+        }
+        if (event == null || event.userId() == null || event.type() == null) {
+            log.warn("Dropping booking event without userId/type");
+            return;
+        }
+
+        // Each lifecycle transition occurs once per PNR. Kafka can redeliver
+        // after a database commit but before the consumer offset is committed.
+        Notification notification = new Notification();
+        if (event.bookingId() != null && event.pnr() != null) {
+            String key = event.bookingId() + ":" + event.pnr() + ":" + event.type();
+            if (notificationRepository.existsByEventKey(key)) {
                 return;
             }
-            Notification notification = new Notification();
-            notification.setUserId(event.userId());
-            notification.setEmail(event.email());
-            notification.setType(event.type());
-            notification.setMessage(event.message() != null ? event.message() : event.type());
-            notification.setBookingId(event.bookingId());
-            notification.setPnr(event.pnr());
-            notification.setRead(false);
-            notificationRepository.save(notification);
-            log.info("Stored {} notification for user {} (booking {})",
-                    event.type(), event.userId(), event.bookingId());
-        } catch (Exception e) {
-            log.warn("Failed to process booking event (dropping): {} -- {}", payload, e.getMessage());
+            notification.setEventKey(key);
         }
+        notification.setUserId(event.userId());
+        notification.setEmail(event.email());
+        notification.setType(event.type());
+        notification.setMessage(event.message() != null ? event.message() : event.type());
+        notification.setBookingId(event.bookingId());
+        notification.setPnr(event.pnr());
+        notification.setRead(false);
+        // Propagate storage errors to the Kafka listener's retry handler.
+        notificationRepository.save(notification);
+        log.info("Stored {} notification for user {} (booking {})",
+                event.type(), event.userId(), event.bookingId());
     }
 
     public List<NotificationResponse> myNotifications(AuthenticatedUser user) {
