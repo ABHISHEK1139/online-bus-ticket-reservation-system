@@ -19,12 +19,21 @@ public record BookingResponse(
         String passengerGender,
         BigDecimal totalFare,
         BookingStatus status,
+        String source,
+        String destination,
+        String busNumber,
+        String travelDate,
+        String departureTime,
+        String arrivalTime,
+        String refundStatus,
         LocalDateTime createdAt) {
 
     public static BookingResponse from(Booking b) {
         return new BookingResponse(
                 b.getId(), b.getPnr(), b.getUserId(), b.getEmail(), b.getScheduleId(),
                 b.getSeatNumbers(), b.getPassengerName(), b.getPassengerAge(),
-                b.getPassengerGender(), b.getTotalFare(), b.getStatus(), b.getCreatedAt());
+                b.getPassengerGender(), b.getTotalFare(), b.getStatus(),
+                b.getSource(), b.getDestination(), b.getBusNumber(), b.getTravelDate(),
+                b.getDepartureTime(), b.getArrivalTime(), b.getRefundStatus(), b.getCreatedAt());
     }
 }

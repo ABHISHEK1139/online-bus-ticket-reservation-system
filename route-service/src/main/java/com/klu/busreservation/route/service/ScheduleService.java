@@ -79,7 +79,9 @@ public class ScheduleService {
                 .forEach(id -> routeRepository.findById(id).ifPresent(r -> allRoutes.put(id, r)));
 
         Map<Long, BusSummary> busCache = new HashMap<>();
+        var now = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Kolkata"));
         return schedules.stream()
+                .filter(s -> s.getTravelDate().atTime(s.getDepartureTime()).isAfter(now))
                 .map(s -> ScheduleResponse.of(s, allRoutes.get(s.getRouteId()),
                         busCache.computeIfAbsent(s.getBusId(), busClient::getBus)))
                 .toList();

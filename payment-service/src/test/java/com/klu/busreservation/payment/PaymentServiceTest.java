@@ -74,16 +74,32 @@ class PaymentServiceTest {
     }
 
     @Test
-    void pay_confirmCallbackFails_paymentStillSucceeds() {
+    void pay_confirmCallbackFails_abortsCharge() {
         stubBooking("650.00", "PENDING_PAYMENT", 7L);
         doThrow(new RuntimeException("booking-service unreachable"))
                 .when(bookingClient).confirmBooking(99L);
+        assertThatThrownBy(() -> paymentService.pay(user,
+                new PaymentRequest(99L, new BigDecimal("650.00"), PaymentMethod.CARD)))
+                .hasMessage("booking-service unreachable");
+    }
 
-        PaymentResponse response = paymentService.pay(user,
-                new PaymentRequest(99L, new BigDecimal("650.00"), PaymentMethod.CARD));
+    @Test
+    void refund_isIdempotent() {
+        stubBooking("650.00", "CANCELLED", 7L);
+        Payment payment = new Payment();
+        payment.setStatus(PaymentStatus.SUCCESS);
+        when(paymentRepository.findByBookingIdOrderByCreatedAtDesc(99L)).thenReturn(List.of(payment));
+        paymentService.refund(99L);
+        paymentService.refund(99L);
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REFUNDED);
+        verify(paymentRepository).save(payment);
+    }
 
-        assertThat(response.status()).isEqualTo(PaymentStatus.SUCCESS);
-        assertThat(response.invoiceNumber()).startsWith("INV-");
+    @Test
+    void refund_requiresCancellation() {
+        stubBooking("650.00", "CONFIRMED", 7L);
+        assertThatThrownBy(() -> paymentService.refund(99L)).isInstanceOf(ConflictException.class);
+        verify(paymentRepository, never()).save(any());
     }
 
     @Test

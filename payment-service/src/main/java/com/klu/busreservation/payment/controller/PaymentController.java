@@ -1,5 +1,8 @@
 package com.klu.busreservation.payment.controller;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.annotation.RequestHeader;
 import com.klu.busreservation.common.security.AuthenticatedUser;
 import com.klu.busreservation.payment.dto.PaymentRequest;
 import com.klu.busreservation.payment.dto.PaymentResponse;
@@ -21,8 +24,21 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
-    public PaymentController(PaymentService paymentService) {
+    private final String internalKey;
+
+    public PaymentController(PaymentService paymentService, @Value("${app.internal-key}") String internalKey) {
         this.paymentService = paymentService;
+        this.internalKey = internalKey;
+    }
+
+    @PostMapping("/internal/payments/{bookingId}/refund")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void refund(@PathVariable Long bookingId,
+            @RequestHeader("X-Internal-Key") String key) {
+        if (!internalKey.equals(key)) {
+            throw new AccessDeniedException("Invalid internal key");
+        }
+        paymentService.refund(bookingId);
     }
 
     @PostMapping("/api/payments")

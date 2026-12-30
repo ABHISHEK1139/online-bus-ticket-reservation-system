@@ -1,5 +1,6 @@
 package com.klu.busreservation.booking;
 
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -9,6 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * scanBasePackages includes the shared `common` module (JWT filter,
  * exception handler).
  */
+@EnableScheduling
 @SpringBootApplication(scanBasePackages = "com.klu.busreservation")
 public class BookingServiceApplication {
 

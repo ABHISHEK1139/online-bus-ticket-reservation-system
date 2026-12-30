@@ -20,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.security.SecureRandom;
 import java.util.HashSet;
 import java.util.List;
@@ -79,10 +81,21 @@ public class BookingService {
         }
     }
 
+    private void requireUpcoming(String date, String time) {
+        if (date != null && time != null && !LocalDateTime.parse(date + "T" + time)
+                .isAfter(LocalDateTime.now(ZoneId.of("Asia/Kolkata")))) {
+            throw new ConflictException("This bus has already departed");
+        }
+    }
+
     private BookingResponse doCreateBooking(AuthenticatedUser user, CreateBookingRequest request,
                                             String authorizationHeader) {
         ScheduleInfo schedule = scheduleClient.fetchSchedule(request.scheduleId(), authorizationHeader);
 
+        requireUpcoming(schedule.travelDate(), schedule.departureTime());
+        if (schedule.totalSeats() == null) {
+            throw new BadRequestException("Bus availability is temporarily unavailable");
+        }
         List<Integer> seats = request.seatNumbers();
         if (new HashSet<>(seats).size() != seats.size()) {
             throw new BadRequestException("Duplicate seat numbers in request");
@@ -104,6 +117,12 @@ public class BookingService {
         booking.setUserId(user.userId());
         booking.setEmail(user.email());
         booking.setScheduleId(request.scheduleId());
+        booking.setSource(schedule.source());
+        booking.setDestination(schedule.destination());
+        booking.setBusNumber(schedule.busNumber());
+        booking.setTravelDate(schedule.travelDate());
+        booking.setDepartureTime(schedule.departureTime());
+        booking.setArrivalTime(schedule.arrivalTime());
         booking.setSeatNumbers(seats.stream().sorted().toList());
         booking.setPassengerName(request.passengerName());
         booking.setPassengerAge(request.passengerAge());
@@ -147,6 +166,10 @@ public class BookingService {
         if (booking.getStatus() == BookingStatus.CANCELLED) {
             throw new ConflictException("Booking " + booking.getPnr() + " is already cancelled");
         }
+        requireUpcoming(booking.getTravelDate(), booking.getDepartureTime());
+        if (booking.getStatus() == BookingStatus.CONFIRMED) {
+            booking.setRefundStatus("PENDING");
+        }
         booking.setStatus(BookingStatus.CANCELLED);
         Booking saved = bookingRepository.save(booking);
         eventPublisher.publish("BOOKING_CANCELLED", saved,
@@ -167,6 +190,7 @@ public class BookingService {
         if (booking.getStatus() == BookingStatus.CONFIRMED) {
             return BookingResponse.from(booking);
         }
+        requireUpcoming(booking.getTravelDate(), booking.getDepartureTime());
         booking.setStatus(BookingStatus.CONFIRMED);
         Booking saved = bookingRepository.save(booking);
         eventPublisher.publish("BOOKING_CONFIRMED", saved,

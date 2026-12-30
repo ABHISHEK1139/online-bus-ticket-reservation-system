@@ -14,6 +14,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     /** Active (non-cancelled) bookings for a schedule: their seats are taken. */
     List<Booking> findByScheduleIdAndStatusNot(Long scheduleId, BookingStatus status);
 
+    List<Booking> findByRefundStatus(String refundStatus);
+
     Optional<Booking> findByPnr(String pnr);
 
     boolean existsByPnr(String pnr);

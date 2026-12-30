@@ -44,7 +44,7 @@ gateway with JWT security, Kafka event messaging and a React frontend.
 | 6 | 🎟️ Booking | Ticket booking with auto-generated PNR |
 | 7 | 💳 Online Payment | UPI / Card / NetBanking (mock gateway) with invoice number, amount verified against fare |
 | 8 | ↩️ Cancellation | Cancel before departure with refund status tracking |
-| 9 | 📩 Notifications | Kafka-driven booking notifications + printable e-ticket & booking history |
+| 9 | 📩 Notifications | Kafka-driven booking notifications, downloadable e-tickets and booking history |
 
 ## 🏗️ Architecture
 
@@ -138,13 +138,27 @@ event publishing is asynchronous and failure-tolerant.
 mvn test
 ```
 
-- **56 unit tests** (JUnit 5 + Mockito) covering the service layer of every
-  business service — booking seat conflicts, payment verification, JWT
-  issue/validation, schedule search, Kafka event handling.
-- **73/73 adversarial end-to-end checks** against all 9 live services: auth,
-  RBAC, search, booking validation, ownership rules, payment amount
-  verification, internal endpoints, CORS and an 8-way parallel same-seat race
-  (exactly one booking succeeds, the rest get HTTP 409).
+The Maven suite covers service logic and Spring context startup. For a live
+round trip, start the services using the default H2 profile and run from the
+repository root with Node 18 or newer:
+
+```bash
+node scripts/booking-smoke.mjs
+```
+
+The script creates a test passenger and searches Vijayawada to Hyderabad for
+tomorrow. It verifies seat conflicts, fare validation, mock UPI payment,
+confirmation, ticket details, history, cancellation, refund and seat release.
+
+In **My Bookings**, resume unpaid reservations with **Pay now**. For a confirmed
+booking, choose **View Ticket → Download E-Ticket** to save an offline HTML file,
+or use **Print Ticket** to save a PDF. Journey times use India Standard Time.
+
+The demo gateway simulates charges and full refunds. Cancelling a confirmed
+booking before departure releases the seat and requests a refund. BookingService
+retries pending refunds every 30 seconds. Refresh history to see the result.
+Set `PAYMENT_SERVICE_URL` if PaymentService is outside localhost:8086.
+Unpaid cancellations release seats without creating refunds.
 
 ## 📁 Project Structure
 

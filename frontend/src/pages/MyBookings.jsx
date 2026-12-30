@@ -97,12 +97,27 @@ export default function MyBookings() {
                   </td>
                   <td>{Array.isArray(b.seatNumbers) ? b.seatNumbers.join(', ') : '-'}</td>
                   <td>{formatMoney(b.totalFare)}</td>
-                  <td>{statusBadge(b.status)}</td>
+                  <td>
+                    {statusBadge(b.status)}
+                    {b.refundStatus && (
+                      <div className="small">
+                        {b.refundStatus === 'REFUNDED' ? 'Refunded' : 'Refund pending'} · {formatMoney(b.totalFare)}
+                      </div>
+                    )}
+                  </td>
                   <td>
                     <div className="button-row">
-                      <Link to={`/ticket/${b.id}`} className="btn btn-small btn-ghost">
-                        View Ticket
-                      </Link>
+                      {b.status === 'CONFIRMED' && (
+                        <Link to={`/ticket/${b.id}`} className="btn btn-small btn-ghost">
+                          View Ticket
+                        </Link>
+                      )}
+                      {b.status === 'PENDING_PAYMENT' && (
+                        <Link to="/payment" className="btn btn-small btn-primary"
+                          state={{ bookingId: b.id, amount: b.totalFare, pnr: b.pnr, seatNumbers: b.seatNumbers }}>
+                          Pay now
+                        </Link>
+                      )}
                       {String(b.status).toUpperCase() !== 'CANCELLED' && (
                         <button
                           type="button"

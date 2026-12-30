@@ -4,6 +4,7 @@ import com.klu.busreservation.booking.dto.BookingResponse;
 import com.klu.busreservation.booking.dto.CreateBookingRequest;
 import com.klu.busreservation.booking.dto.SeatMapResponse;
 import com.klu.busreservation.booking.service.BookingService;
+import com.klu.busreservation.booking.service.RefundService;
 import com.klu.busreservation.common.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,9 +26,11 @@ public class BookingController {
 
     private final BookingService bookingService;
     private final String internalKey;
+    private final RefundService refunds;
 
-    public BookingController(BookingService bookingService,
+    public BookingController(BookingService bookingService, RefundService refunds,
                              @Value("${app.internal-key:dev-internal-key}") String internalKey) {
+        this.refunds = refunds;
         this.bookingService = bookingService;
         this.internalKey = internalKey;
     }
@@ -60,7 +63,7 @@ public class BookingController {
     @PostMapping("/api/bookings/{id}/cancel")
     public BookingResponse cancelBooking(@AuthenticationPrincipal AuthenticatedUser user,
                                          @PathVariable Long id) {
-        return bookingService.cancelBooking(user, id);
+        return refunds.process(bookingService.cancelBooking(user, id));
     }
 
     /**

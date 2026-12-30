@@ -53,7 +53,7 @@ class BookingServiceTest {
 
     private ScheduleInfo schedule() {
         return new ScheduleInfo(1L, 1L, "Vijayawada", "Hyderabad", 1L, "AP39AB1234",
-                "AC_SEATER", 40, "06:00", "12:30", new BigDecimal("650.00"), "2026-12-31");
+                "AC_SEATER", 40, "06:00", "12:30", new BigDecimal("650.00"), java.time.LocalDate.now().plusDays(2).toString());
     }
 
     private Booking existingBooking(long id, long userId, List<Integer> seats, BookingStatus status) {
@@ -97,6 +97,9 @@ class BookingServiceTest {
                 "Bearer token");
 
         assertThat(response.status()).isEqualTo(BookingStatus.PENDING_PAYMENT);
+        assertThat(response.source()).isEqualTo("Vijayawada");
+        assertThat(response.destination()).isEqualTo("Hyderabad");
+        assertThat(response.busNumber()).isEqualTo("AP39AB1234");
         assertThat(response.seatNumbers()).containsExactly(5, 6);
         assertThat(response.totalFare()).isEqualByComparingTo("1300.00");
         assertThat(response.pnr()).matches("[A-Z0-9]{8}");
@@ -136,7 +139,19 @@ class BookingServiceTest {
         BookingResponse response = bookingService.cancelBooking(user, 3L);
 
         assertThat(response.status()).isEqualTo(BookingStatus.CANCELLED);
+        assertThat(response.refundStatus()).isEqualTo("PENDING");
         verify(eventPublisher).publish(eq("BOOKING_CANCELLED"), any(Booking.class), anyString());
+    }
+
+    @Test
+    void cannotCancelOrConfirmAfterDeparture() {
+        Booking booking = existingBooking(3L, 7L, List.of(5), BookingStatus.PENDING_PAYMENT);
+        booking.setTravelDate("2000-01-01");
+        booking.setDepartureTime("06:00");
+        when(bookingRepository.findById(3L)).thenReturn(Optional.of(booking));
+        assertThatThrownBy(() -> bookingService.cancelBooking(user, 3L)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> bookingService.confirmBooking(3L)).isInstanceOf(ConflictException.class);
+        verify(bookingRepository, never()).save(any());
     }
 
     @Test

@@ -10,8 +10,6 @@ import com.klu.busreservation.payment.dto.PaymentResponse;
 import com.klu.busreservation.payment.model.Payment;
 import com.klu.busreservation.payment.model.PaymentStatus;
 import com.klu.busreservation.payment.repository.PaymentRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +23,6 @@ import java.util.UUID;
 @Service
 public class PaymentService {
 
-    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
     private static final DateTimeFormatter INVOICE_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final PaymentRepository paymentRepository;
@@ -36,11 +33,7 @@ public class PaymentService {
         this.bookingClient = bookingClient;
     }
 
-    /**
-     * Mock gateway: every payment with a positive amount succeeds. On success
-     * the booking is confirmed via booking-service's internal endpoint; if
-     * that callback fails the payment still stands (logged as a warning).
-     */
+    /** Confirm the booking before committing the mock charge. */
     @Transactional
     public PaymentResponse pay(AuthenticatedUser user, PaymentRequest request) {
         if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0) {
@@ -88,11 +81,26 @@ public class PaymentService {
 
         try {
             bookingClient.confirmBooking(request.bookingId());
-        } catch (Exception e) {
-            log.warn("Payment {} succeeded but booking {} confirm callback failed: {}",
-                    saved.getId(), request.bookingId(), e.getMessage());
+        } catch (org.springframework.web.client.HttpClientErrorException.Conflict e) {
+            throw new ConflictException("Booking can no longer be confirmed");
         }
         return PaymentResponse.from(saved);
+    }
+
+    /** Repeated deliveries of the same cancellation must not issue a second refund. */
+    @Transactional
+    public void refund(Long bookingId) {
+        var booking = bookingClient.getBooking(bookingId);
+        if (booking == null || !"CANCELLED".equals(booking.status())) {
+            throw new ConflictException("Only cancelled bookings can be refunded");
+        }
+        var payment = paymentRepository.findByBookingIdOrderByCreatedAtDesc(bookingId).stream()
+                .filter(p -> p.getStatus() != PaymentStatus.FAILED)
+                .findFirst().orElseThrow(() -> new ConflictException("Payment not yet available"));
+        if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            payment.setStatus(PaymentStatus.REFUNDED);
+            paymentRepository.save(payment);
+        }
     }
 
     public List<PaymentResponse> myPayments(AuthenticatedUser user) {

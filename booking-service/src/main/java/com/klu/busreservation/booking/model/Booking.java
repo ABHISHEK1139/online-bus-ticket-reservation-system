@@ -1,5 +1,6 @@
 package com.klu.busreservation.booking.model;
 
+import jakarta.persistence.Version;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -40,6 +41,34 @@ public class Booking {
 
     @Column(nullable = false)
     private Long scheduleId;
+
+    // Snapshot the itinerary at purchase so history survives schedule changes.
+    private String source;
+    private String destination;
+    private String busNumber;
+    private String travelDate;
+    private String departureTime;
+    private String arrivalTime;
+    private String refundStatus;
+
+    @Version
+    private long version;
+
+    public String getSource() { return source; }
+    public void setSource(String value) { this.source = value; }
+    public String getDestination() { return destination; }
+    public void setDestination(String value) { this.destination = value; }
+    public String getBusNumber() { return busNumber; }
+    public void setBusNumber(String value) { this.busNumber = value; }
+    public String getTravelDate() { return travelDate; }
+    public void setTravelDate(String value) { this.travelDate = value; }
+    public String getDepartureTime() { return departureTime; }
+    public void setDepartureTime(String value) { this.departureTime = value; }
+    public String getArrivalTime() { return arrivalTime; }
+    public void setArrivalTime(String value) { this.arrivalTime = value; }
+    public String getRefundStatus() { return refundStatus; }
+    public void setRefundStatus(String value) { this.refundStatus = value; }
+
 
     @Column(name = "seat_numbers", nullable = false)
     private String seatNumbersCsv;
