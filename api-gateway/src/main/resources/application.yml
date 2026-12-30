@@ -1,0 +1,76 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+              - PATCH
+            allowedHeaders: "*"
+            allowCredentials: false
+      routes:
+        - id: auth-service
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/auth/**
+        - id: passenger-service
+          uri: ${PASSENGER_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/passengers/**
+        - id: bus-service
+          uri: ${BUS_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/buses/**,/api/operators/**
+        - id: route-service
+          uri: ${ROUTE_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/routes/**,/api/schedules/**
+        - id: booking-service
+          uri: ${BOOKING_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/bookings/**
+        - id: payment-service
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/payments/**
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/notifications/**
+
+# Same secret/claims as auth-service (issuer) and every resource service.
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-key-change-me-32chars-minimum!!}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
